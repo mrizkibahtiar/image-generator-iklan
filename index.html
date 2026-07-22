@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MAB Poster Generator</title>
+    <!-- Font modern dari Google -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --bg-gradient: linear-gradient(135deg, #f0f9ff 0%, #e0e7ff 100%);
+            --card-bg: rgba(255, 255, 255, 0.95);
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --ring: rgba(79, 70, 229, 0.2);
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+        }
+
+        .container {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            padding: 2.5rem;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px -15px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 500px;
+            border: 1px solid rgba(255,255,255,0.5);
+        }
+
+        h2 {
+            text-align: center;
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: var(--text-main);
+        }
+
+        .subtitle {
+            text-align: center;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-bottom: 2rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--text-main);
+        }
+
+        /* Modern Input Styling */
+        input[type="password"], select {
+            width: 100%;
+            padding: 0.875rem 1rem;
+            border: 1.5px solid var(--border);
+            border-radius: 10px;
+            font-size: 0.95rem;
+            background-color: #f8fafc;
+            color: var(--text-main);
+            transition: all 0.2s ease;
+            appearance: none; /* Hilangkan panah default select */
+        }
+
+        select {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2364748b'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 1rem center;
+            background-size: 1.2em;
+            cursor: pointer;
+        }
+
+        input[type="password"]:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px var(--ring);
+            background-color: #fff;
+        }
+
+        /* Custom File Input Modern */
+        .file-upload-wrapper {
+            position: relative;
+            width: 100%;
+            height: 3rem;
+            border: 1.5px dashed var(--primary);
+            border-radius: 10px;
+            background-color: #eff6ff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            overflow: hidden;
+            transition: all 0.2s;
+        }
+        
+        .file-upload-wrapper:hover {
+            background-color: #e0e7ff;
+        }
+
+        .file-upload-wrapper input[type="file"] {
+            position: absolute;
+            left: 0;
+            top: 0;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+
+        .file-upload-text {
+            color: var(--primary);
+            font-weight: 600;
+            font-size: 0.9rem;
+            pointer-events: none;
+        }
+
+        .btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 1rem;
+            width: 100%;
+            font-size: 1rem;
+            font-weight: 700;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-top: 1rem;
+            box-shadow: 0 4px 6px -1px rgba(79, 70, 229, 0.3);
+        }
+
+        .btn:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 8px -1px rgba(79, 70, 229, 0.4);
+        }
+
+        .btn:disabled {
+            background-color: #94a3b8;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* Loading Spinner & Status */
+        .loading-container {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            margin-top: 1.5rem;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #e2e8f0;
+            border-top: 4px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 1rem;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        #loadingText {
+            font-weight: 600;
+            color: var(--primary);
+            font-size: 0.9rem;
+            text-align: center;
+        }
+
+        /* Hasil */
+        .result-container {
+            margin-top: 2rem;
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result-container img {
+            width: 100%;
+            border-radius: 12px;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+        }
+
+        .error-message {
+            color: #ef4444;
+            margin-top: 1rem;
+            text-align: center;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+        
+        .note {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 0.4rem;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>MAB Ad Generator</h2>
+    <div class="subtitle">AI-Powered Poster Redesign</div>
+    
+    <div class="form-group">
+        <label for="apiKey">Gemini API Key</label>
+        <input type="password" id="apiKey" placeholder="AIzaSy...">
+        <div class="note">Aman. Key hanya tersimpan sementara di browser.</div>
+    </div>
+
+    <div class="form-group">
+        <label>1. Foto Produk Murni</label>
+        <div class="file-upload-wrapper">
+            <span class="file-upload-text" id="textProduk">+ Pilih Foto Produk</span>
+            <input type="file" id="uploadProduk" accept="image/png, image/jpeg" onchange="updateFileName(this, 'textProduk')">
+        </div>
+    </div>
+
+    <div class="form-group">
+        <label>2. Poster Referensi (Supplier)</label>
+        <div class="file-upload-wrapper">
+            <span class="file-upload-text" id="textPoster">+ Pilih Poster Lama</span>
+            <input type="file" id="uploadPoster" accept="image/png, image/jpeg" onchange="updateFileName(this, 'textPoster')">
+        </div>
+    </div>
+
+    <div class="form-group">
+        <label for="temaBaru">3. Tema & Layout Poster</label>
+        <select id="temaBaru">
+            <option value="Desain modern elegan, background studio putih bersih, pencahayaan soft, letakkan produk di tengah">Minimalis Putih (Studio Bersih)</option>
+            <option value="Desain estetik natural, produk diletakkan di atas meja kayu, background blur, cahaya matahari pagi">Natural Rustic (Meja Kayu)</option>
+            <option value="Desain dramatis dan eksklusif, background warna gelap elegan, pencahayaan spotlight dari atas">Gelap Elegan (Premium)</option>
+            <option value="Desain ceria dan fresh, background warna pastel cerah, elemen dekorasi geometris modern">Pastel Ceria (Warna-warni)</option>
+        </select>
+    </div>
+
+    <button class="btn" id="generateBtn" onclick="mulaiProses()">Generate Poster</button>
+
+    <div class="loading-container" id="loadingContainer">
+        <div class="spinner"></div>
+        <div id="loadingText">Tahap 1/2: AI sedang membedah produk...</div>
+    </div>
+    
+    <div id="errorMessage" class="error-message"></div>
+    
+    <div class="result-container" id="resultContainer">
+        <label style="text-align: center; margin-bottom: 0.5rem; color: var(--primary);">✨ Poster Berhasil Dibuat ✨</label>
+        <img id="hasilPoster" src="" alt="Poster Baru">
+        <div class="note" style="text-align: center; margin-top: 0.5rem;">(Klik kanan gambar -> Save image as...)</div>
+    </div>
+</div>
+
+<script>
+    // Memperbarui teks pada tombol custom file upload biar user tau filenya udah masuk
+    function updateFileName(input, textId) {
+        const textElement = document.getElementById(textId);
+        if (input.files && input.files[0]) {
+            let fileName = input.files[0].name;
+            if(fileName.length > 25) {
+                fileName = fileName.substring(0, 25) + '...';
+            }
+            textElement.innerText = "✓ " + fileName;
+            textElement.style.color = "#10b981"; // Ubah jadi hijau kalau udah upload
+        } else {
+            textElement.innerText = "+ Pilih File";
+            textElement.style.color = "var(--primary)";
+        }
+    }
+
+    function getBase64Data(file) {
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.readAsDataURL(file);
+            reader.onload = () => {
+                let encoded = reader.result.toString().replace(/^data:(.*,)?/, '');
+                if ((encoded.length % 4) > 0) {
+                    encoded += '='.repeat(4 - (encoded.length % 4));
+                }
+                resolve({ base64: encoded, mimeType: file.type });
+            };
+            reader.onerror = error => reject(error);
+        });
+    }
+
+    async function mulaiProses() {
+        const apiKey = document.getElementById("apiKey").value.trim();
+        const fileProduk = document.getElementById("uploadProduk").files[0];
+        const filePosterLama = document.getElementById("uploadPoster").files[0];
+        const temaBaru = document.getElementById("temaBaru").value; // Ngambil value dari select dropdown
+        
+        const btn = document.getElementById("generateBtn");
+        const loadingContainer = document.getElementById("loadingContainer");
+        const loadingText = document.getElementById("loadingText");
+        const errorMsg = document.getElementById("errorMessage");
+        const resultContainer = document.getElementById("resultContainer");
+        const imgElement = document.getElementById("hasilPoster");
+
+        if (!apiKey) {
+            errorMsg.innerText = "API Key wajib diisi, wok!";
+            return;
+        }
+        if (!fileProduk || !filePosterLama) {
+            errorMsg.innerText = "Dua gambar wajib di-upload dulu!";
+            return;
+        }
+
+        errorMsg.innerText = "";
+        resultContainer.style.display = "none";
+        loadingContainer.style.display = "flex";
+        btn.disabled = true;
+
+        try {
+            loadingText.innerText = "Tahap 1/2: Mengekstrak detail produk dan teks promosi...";
+            
+            const produkData = await getBase64Data(fileProduk);
+            const posterData = await getBase64Data(filePosterLama);
+
+            const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`;
+            
+            const geminiResponse = await fetch(geminiUrl, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    contents: [{
+                        parts: [
+                            { 
+                                text: "Gambar 1 adalah foto produk asli. Gambar 2 adalah poster lama promosi produk tersebut. Lakukan tugas berikut: 1) Deskripsikan wujud visual produk di gambar 1 dengan sangat detail. 2) Ekstrak semua teks penting dari gambar 2. 3) Rangkum keduanya menjadi satu instruksi prompt pendek dalam BAHASA INGGRIS yang padat untuk AI pembuat gambar." 
+                            },
+                            { inline_data: { mime_type: produkData.mimeType, data: produkData.base64 } },
+                            { inline_data: { mime_type: posterData.mimeType, data: posterData.base64 } }
+                        ]
+                    }]
+                })
+            });
+
+            const geminiData = await geminiResponse.json();
+            
+            if (!geminiResponse.ok) {
+                throw new Error(geminiData.error?.message || "Koneksi ke Gemini gagal.");
+            }
+            
+            const hasilBedah = geminiData.candidates[0].content.parts[0].text;
+
+            loadingText.innerText = "Tahap 2/2: Meracik poster desain baru. Mohon tunggu...";
+            
+            const promptGambar = `Professional advertising poster. Theme layout: ${temaBaru}. Visual constraints: ${hasilBedah}. High resolution, masterpiece, modern typography.`;
+            
+            const urlGambarGratis = `https://image.pollinations.ai/prompt/${encodeURIComponent(promptGambar)}?width=1024&height=1024&nologo=true`;
+
+            imgElement.src = urlGambarGratis;
+            
+            imgElement.onload = function() {
+                resultContainer.style.display = "block";
+                loadingContainer.style.display = "none";
+                btn.disabled = false;
+            };
+
+            imgElement.onerror = function() {
+                throw new Error("Gagal mengambil hasil gambar dari server.");
+            };
+
+        } catch (error) {
+            errorMsg.innerText = error.message;
+            loadingContainer.style.display = "none";
+            btn.disabled = false;
+        }
+    }
+</script>
+
+</body>
+</html>
